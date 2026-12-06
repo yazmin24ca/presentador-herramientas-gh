@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Presentador · Herramientas Digitales de Gestión Humana</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/styles.css">
+</head><body>
+<aside><h1>Herramientas Digitales<small>de Gestión Humana</small></h1><div id="nav"></div></aside>
+<main>
+<div class="top"><span style="display:flex;align-items:center;gap:12px"><button class="btn" onclick="show(-1)">⌂ Inicio</button><span id="cnt" style="color:var(--mu);font-size:13px"></span></span><span><button class="btn" onclick="go(-1)">← Anterior</button> <button class="btn pr" onclick="go(1)">Siguiente →</button></span></div>
+<div class="bar"><i id="pg"></i></div>
+<div class="stage" id="st"></div>
+</main>
+<div id="lb" onclick="this.style.display='none'"><img alt=""></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "presentador-herramientas-gestion-humana",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Presentador interactivo de las herramientas digitales de Gestión Humana (sitio estático HTML/CSS/JS)",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  }
+}
