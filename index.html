@@ -154,7 +154,7 @@ show(-1);
 <script>// Cronómetro de la sesión: sutil, movible, con sala compartida (opcional) para varios presentadores
 (function(){
 const SL=[AGENDA0].concat(T.map(t=>({n:t.n,pr:t.pr,dur:t.dur})));
-const N=SL.length,PR=[...new Set(SL.slice(1).map(x=>x.pr))];
+const N=SL.length,PR=[...new Set(SL.map(x=>x.pr))];
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),same=(a,b)=>norm(a)==norm(b);
 const f=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 let S={v:0,cur:0,running:false,runStart:0,used:SL.map(()=>0)},offset=0,room='',api=false,storeMissing=false,inflight=0,first=true,follow=true;
@@ -182,7 +182,7 @@ function build(){
  if(mode=='full'){
   const rows=agenda?'<div class="tm-agl"><div class="tm-sub">Por presentador</div>'+PR.map((p,j)=>'<div><span>'+p+'</span><span id="tmp'+j+'"></span></div>').join('')+'<div class="tm-sub">Por herramienta (clic para dar el turno)</div>'+SL.map((x,k)=>'<div class="tm-row" data-a="goto" data-k="'+k+'"><span>'+(k?x.pr+' · ':'')+x.n.split(' ').slice(0,3).join(' ')+'</span><span id="tmu'+k+'"></span></div>').join('')+'<button data-a="copy">Copiar resumen</button><button data-a="resetall" id="tm-ra">Reiniciar toda la sesión</button></div>':'';
   el.innerHTML='<div class="tm-card"><div class="tm-h" data-drag><span class="tm-dot"></span><b id="tm-st"></b><span class="tm-sp"></span><button data-a="mute" title="Sonido de alerta">'+(mute?'🔕':'🔔')+'</button><button data-a="ghost" title="Reducir visibilidad">◐</button><button data-a="min" title="Reducir">–</button></div><div class="tm-b"><div class="tm-pr"><span id="tm-pr"></span></div><div class="tm-tool" id="tm-tl"></div><div class="tm-t" id="tm-t"></div><div class="tm-bar"><i id="tm-bi"></i></div><div class="tm-c"><button data-a="play" id="tm-p"></button><button data-a="next" title="Pasar al siguiente presentador">⏭</button><button data-a="reset" title="Reiniciar este turno">↺</button><button data-a="plus" title="Dar 1 minuto más">+1</button></div><div class="tm-ss"><span>Sesión</span><b id="tm-ss"></b></div><div class="tm-bar tm-bar2"><i id="tm-sb"></i></div><div class="tm-nx" id="tm-nx"></div><div class="tm-rm">'+(room?'Sesión compartida · conectada':(storeMissing?'Modo individual · falta conectar la base de datos':'Modo individual'))+'</div><label class="tm-au"><input type="checkbox" data-a="follow" '+(follow?'checked':'')+'> Mi navegación cambia el turno</label><button class="tm-ag" data-a="agenda">Tiempos '+(agenda?'▴':'▾')+'</button>'+rows+'</div></div>'}
- else if(mode=='min')el.innerHTML='<div class="tm-pill" data-drag><span class="tm-dot"></span><span id="tm-t"></span><button data-a="play" id="tm-pp"></button></div>';
+ else if(mode=='min')el.innerHTML='<div class="tm-pill" data-drag><span class="tm-dot"></span><span id="tm-t"></span><button data-a="play" id="tm-pp" title="Pausar / reanudar"></button><button data-a="reset" title="Reiniciar este turno">↺</button></div>';
  else el.innerHTML='<div class="tm-mini" data-drag title="Cronómetro"></div>';
  el.classList.toggle('ghost',ghost);place();update()}
 function update(){
@@ -202,9 +202,9 @@ function update(){
  const tot=SL.reduce((a,_,k)=>a+el_(k),0),plan=SL.reduce((a,x)=>a+x.dur,0);
  $('#tm-ss').textContent=f(tot)+' / '+f(plan);$('#tm-sb').style.width=Math.min(100,tot/plan*100)+'%';
  const n=SL[S.cur+1];$('#tm-nx').textContent=n?'Sigue: '+n.pr+' · '+n.n:'Última presentación';
- if(agenda){PR.forEach((p,j)=>{const u=SL.reduce((a,x,k)=>a+(k&&x.pr==p?el_(k):0),0),pl=SL.reduce((a,x)=>a+(x.pr==p?x.dur:0),0),c=$('#tmp'+j);if(c){c.textContent=f(u)+' / '+f(pl);c.parentNode.classList.toggle('cur',p==s.pr)}});SL.forEach((x,k)=>{const c=$('#tmu'+k);if(c){c.textContent=f(el_(k))+' / '+f(x.dur);c.parentNode.classList.toggle('cur',k==S.cur)}})}}
+ if(agenda){PR.forEach((p,j)=>{const u=SL.reduce((a,x,k)=>a+(x.pr==p?el_(k):0),0),pl=SL.reduce((a,x)=>a+(x.pr==p?x.dur:0),0),c=$('#tmp'+j);if(c){c.textContent=f(u)+' / '+f(pl);c.parentNode.classList.toggle('cur',p==s.pr)}});SL.forEach((x,k)=>{const c=$('#tmu'+k);if(c){c.textContent=f(el_(k))+' / '+f(x.dur);c.parentNode.classList.toggle('cur',k==S.cur)}})}}
 setInterval(update,250);
-function summary(){const L=['Resumen de la sesión'];PR.forEach(p=>{const u=SL.reduce((a,x,k)=>a+(k&&x.pr==p?el_(k):0),0),pl=SL.reduce((a,x)=>a+(x.pr==p?x.dur:0),0);L.push(p+': '+f(u)+' de '+f(pl))});L.push('');SL.forEach((x,k)=>L.push((k?x.pr+' — ':'')+x.n+': '+f(el_(k))+' / '+f(x.dur)));L.push('Total: '+f(SL.reduce((a,_,k)=>a+el_(k),0))+' / '+f(SL.reduce((a,x)=>a+x.dur,0)));return L.join('\n')}
+function summary(){const L=['Resumen de la sesión'];PR.forEach(p=>{const u=SL.reduce((a,x,k)=>a+(x.pr==p?el_(k):0),0),pl=SL.reduce((a,x)=>a+(x.pr==p?x.dur:0),0);L.push(p+': '+f(u)+' de '+f(pl))});L.push('');SL.forEach((x,k)=>L.push((k?x.pr+' — ':'')+x.n+': '+f(el_(k))+' / '+f(x.dur)));L.push('Total: '+f(SL.reduce((a,_,k)=>a+el_(k),0))+' / '+f(SL.reduce((a,x)=>a+x.dur,0)));return L.join('\n')}
 const copy=(t,m)=>{try{navigator.clipboard.writeText(t).then(()=>say(m))}catch(e){say('No se pudo copiar')}};
 el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a=='play')dispatch({op:S.running?'pause':'play'});
@@ -227,7 +227,7 @@ addEventListener('resize',place);
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key=='t'||e.key=='T'){mode=mode=='full'?'min':'full';build();save()}});
 // ---- seguir la herramienta que se presenta
 const _show=show;
-show=function(k){_show(k);const n=k+1;if(k<0||n===S.cur||!follow)return;dispatch({op:'slot',slot:n,start:true})};
+show=function(k){_show(k);const n=k+1;if(n===S.cur||!follow)return;dispatch({op:'slot',slot:n,start:n>0||S.used[0]<1})};
 // ---- sesión compartida única: todos los que abren la URL ven el mismo cronómetro
 async function probe(){try{const c=new AbortController();setTimeout(()=>c.abort(),3000);const r=await fetch('api/session?check=1',{signal:c.signal}),j=await r.json();storeMissing=j&&j.ok===false;return !!(j&&j.store===true)}catch(e){return false}}
 build();
