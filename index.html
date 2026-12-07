@@ -82,6 +82,7 @@ h2{font-size:clamp(26px,4vw,40px);margin:10px 0 6px;line-height:1.1}.lead{font-s
 .lb-room{font-size:18px;color:var(--tx)!important}.lb-err{color:var(--tx)!important;font-weight:600;min-height:20px;margin:10px 0 0!important;font-size:13px}
 .lb-skip{width:100%;margin-top:6px;border:0!important;background:none!important;color:var(--mu)!important;text-decoration:underline}
 .tm-card{max-height:calc(100vh - 36px);overflow:auto}
+.vlink{margin:8px 0 0;font-size:14px}.vlink a{color:var(--ac)}
 </style>
 </head><body>
 <aside><h1>Herramientas Digitales<small>de Gestión Humana</small></h1><div id="nav"></div></aside>
@@ -128,7 +129,7 @@ function render(){const st=$('#st');$('#cnt').textContent=i<0?'Portafolio':'Herr
  h+='<div class="url"><input id="u" placeholder="https://… URL de la herramienta" value="'+u+'" oninput="saveU(\''+t.n+'\',this.value)"><a class="btn pr" onclick="openU(event)" href="#">Abrir herramienta ↗</a></div>';
  if(t.f)h+='<div class="flow"><b>Cómo funciona</b><p>'+t.f+'</p></div>';
  if(t.steps){const s=t.steps[sh];h+='<div class="steps" id="stp" style="--p:'+c+'">'+t.steps.map((x,k)=>'<button class="'+(k==sh?'on':'')+'" onclick="pick('+k+')">'+x[0]+'</button>').join('')+'</div><div class="shot" id="shot"><img id="si" src="'+IM[s[2]]+'" onclick="lb(this.src)" alt="'+s[0]+'"><div class="desc"><h3 id="sh3" style="margin:0 0 6px;color:var(--tx)">'+s[0]+'</h3><p id="sp" style="margin:0">'+s[1]+'</p></div></div>'}
- else if(t.video)h+='<div class="shot"><video id="vid" controls preload="metadata" poster="'+(t.poster||'')+'" src="'+t.video+'" onerror="vidErr()"></video><div class="desc"><h3 style="margin:0 0 6px;color:var(--tx)">Recorrido en video</h3><p style="margin:0">'+t.vd+'</p><p id="verr" style="display:none;margin:8px 0 0;color:var(--mu);font-size:14px">El video se reproduce desde la versión desplegada (archivo autogestion.mp4 junto al index.html).</p></div></div>';
+ else if(t.video)h+='<div class="shot"><video id="vid" controls playsinline preload="metadata" poster="'+(t.poster||'')+'" onerror="vidErr()"><source src="'+t.video+'" type="video/mp4" onerror="vidErr()"></video><div class="desc"><h3 style="margin:0 0 6px;color:var(--tx)">Recorrido en video</h3><p style="margin:0">'+t.vd+'</p><p class="vlink"><a href="'+t.video+'" target="_blank" rel="noopener">Abrir el video en una pestaña nueva ↗</a></p><p id="verr" style="display:none;margin:8px 0 0;color:var(--mu);font-size:14px">No se pudo cargar el video aquí. En la versión de Claude el video no se reproduce; en la página desplegada en Vercel sí. Si ya estás en Vercel, confirma que el archivo autogestion.mp4 esté en la raíz del repositorio de GitHub, junto al index.html.</p></div></div>';
  else h+='<label class="drop" id="dz" for="f">＋ Agregar capturas de la herramienta (se muestran durante la sesión)</label><input id="f" type="file" accept="image/*" multiple hidden onchange="addF(this.files)">';
  h+='<div class="gal" id="gal"></div>';st.innerHTML=h;gal();
  requestAnimationFrame(()=>{st.querySelectorAll('.track i').forEach(e=>e.style.width=e.dataset.w+'%');const n=$('#num');if(n){const T0=performance.now(),tg=+n.dataset.t;(function f(now){const p=Math.min(1,(now-T0)/1000);n.textContent=Math.round(tg*p);if(p<1)requestAnimationFrame(f)})(T0)}})}
